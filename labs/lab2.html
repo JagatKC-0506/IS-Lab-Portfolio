@@ -3,37 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab 2 – Information Security</title>
+    <title>Lab 2 - Rail Fence Cipher</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
     <header>
-        <h1>🔒 Information Security</h1>
+        <h1>Information Security</h1>
         <p>Lab Portfolio</p>
     </header>
 
     <nav>
-        <a href="../index.html">← Back to Home</a>
+        <a href="../index.html">&larr; Back to Home</a>
     </nav>
 
     <div class="lab-content">
-        <h2>Lab 2</h2>
-        <p>Add your Lab 2 content here.</p>
+        <h2>Lab 2: Rail Fence Cipher (2 Rows)</h2>
 
-        <!--
-            ✏️ Replace this section with your actual lab work:
-            - Objective / aim
-            - Tools used
-            - Steps performed
-            - Screenshots (put images in an "images" folder and use <img src="../images/lab2-screenshot.png">)
-            - Observations & conclusion
-        -->
+        <h3>Objective</h3>
+        <p>To implement the Rail Fence Cipher with 2 rows. The program takes a plaintext string, removes whitespace, converts each character to its ASCII value for reference, and then encrypts it using the Rail Fence (zigzag) technique. The step-by-step process including the rail pattern is shown.</p>
+
+        <h3>Theory</h3>
+        <p>The Rail Fence Cipher is a type of transposition cipher. The plaintext is written in a zigzag pattern across a given number of rows (rails), and the ciphertext is formed by reading each row left to right.</p>
+        <p>With 2 rows the pattern is simple: characters at even positions (0, 2, 4, ...) go to Row 1, and characters at odd positions (1, 3, 5, ...) go to Row 2. The ciphertext is Row 1 followed by Row 2.</p>
+        <p><strong>Example:</strong> For "HELLO" with 2 rails:</p>
+        <pre style="background:#f0f0f0;padding:10px;border-radius:4px;">
+Row 1:  H . L . O
+Row 2:  . E . L .
+
+Ciphertext: HLO + EL = HLOEL</pre>
+
+        <h3>Try It Out</h3>
+
+        <div class="input-section">
+            <label for="plaintext2">Enter plaintext string:</label>
+            <input type="text" id="plaintext2" placeholder="e.g. Hello World">
+
+            <br>
+            <button onclick="encryptRail()">Encrypt</button>
+            <button onclick="decryptRail()">Decrypt</button>
+            <button onclick="clearAll2()">Clear</button>
+        </div>
+
+        <div class="result-box" id="resultBox2">
+            <h4>Step-by-Step Process</h4>
+
+            <p><strong>Original string:</strong> <span id="origStr2"></span></p>
+            <p><strong>After removing whitespace:</strong> <span id="noSpaceStr2"></span></p>
+            <p><strong>Number of rails:</strong> 2</p>
+
+            <h4>ASCII Values</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Character</th>
+                        <th>ASCII Value</th>
+                        <th>Binary (8-bit)</th>
+                        <th>Rail #</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody2">
+                </tbody>
+            </table>
+
+            <h4>Rail Fence Pattern</h4>
+            <div class="rail-visual" id="railVisual"></div>
+
+            <div class="final" id="result2"></div>
+            <div class="final decrypt" id="decryptResult2" style="display:none;"></div>
+        </div>
     </div>
 
     <footer>
-        &copy; 2026 – Information Security Lab Portfolio
+        Information Security Lab Portfolio &copy; 2026
     </footer>
+
+    <script>
+        function toBinary(num) {
+            return num.toString(2).padStart(8, '0');
+        }
+
+        function encryptRail() {
+            var text = document.getElementById('plaintext2').value;
+            if (!text) {
+                alert('Please enter some text');
+                return;
+            }
+
+            var noSpace = text.replace(/\s/g, '');
+            var row1 = '';
+            var row2 = '';
+            var tbody = document.getElementById('tableBody2');
+            tbody.innerHTML = '';
+
+            // build rows and table
+            for (var i = 0; i < noSpace.length; i++) {
+                var ch = noSpace[i];
+                var ascii = noSpace.charCodeAt(i);
+                var rail = (i % 2 === 0) ? 1 : 2;
+
+                if (rail === 1) {
+                    row1 += ch;
+                } else {
+                    row2 += ch;
+                }
+
+                var row = document.createElement('tr');
+                row.innerHTML =
+                    '<td>' + ch + '</td>' +
+                    '<td>' + ascii + '</td>' +
+                    '<td>' + toBinary(ascii) + '</td>' +
+                    '<td>Row ' + rail + '</td>';
+                tbody.appendChild(row);
+            }
+
+            // build visual
+            var line1 = 'Row 1:  ';
+            var line2 = 'Row 2:  ';
+            for (var i = 0; i < noSpace.length; i++) {
+                if (i % 2 === 0) {
+                    line1 += noSpace[i] + '   ';
+                    line2 += '.   ';
+                } else {
+                    line1 += '.   ';
+                    line2 += noSpace[i] + '   ';
+                }
+            }
+
+            document.getElementById('railVisual').textContent = line1 + '\n' + line2;
+
+            var encrypted = row1 + row2;
+
+            document.getElementById('origStr2').textContent = text;
+            document.getElementById('noSpaceStr2').textContent = noSpace;
+            document.getElementById('result2').innerHTML =
+                '<strong>Row 1:</strong> ' + row1 + '<br>' +
+                '<strong>Row 2:</strong> ' + row2 + '<br><br>' +
+                '<strong>Encrypted text (Row1 + Row2):</strong> ' + encrypted;
+            document.getElementById('decryptResult2').style.display = 'none';
+            document.getElementById('resultBox2').style.display = 'block';
+        }
+
+        function decryptRail() {
+            var text = document.getElementById('plaintext2').value;
+            if (!text) {
+                alert('Please enter ciphertext to decrypt');
+                return;
+            }
+
+            var noSpace = text.replace(/\s/g, '');
+            var len = noSpace.length;
+            var half = Math.ceil(len / 2);
+
+            var row1 = noSpace.substring(0, half);
+            var row2 = noSpace.substring(half);
+
+            var tbody = document.getElementById('tableBody2');
+            tbody.innerHTML = '';
+
+            // rebuild original
+            var decrypted = '';
+            var r1i = 0;
+            var r2i = 0;
+            for (var i = 0; i < len; i++) {
+                var ch;
+                var rail;
+                if (i % 2 === 0) {
+                    ch = row1[r1i];
+                    r1i++;
+                    rail = 1;
+                } else {
+                    ch = row2[r2i];
+                    r2i++;
+                    rail = 2;
+                }
+                decrypted += ch;
+
+                var ascii = ch.charCodeAt(0);
+                var row = document.createElement('tr');
+                row.innerHTML =
+                    '<td>' + ch + '</td>' +
+                    '<td>' + ascii + '</td>' +
+                    '<td>' + toBinary(ascii) + '</td>' +
+                    '<td>Row ' + rail + '</td>';
+                tbody.appendChild(row);
+            }
+
+            // visual
+            var line1 = 'Row 1:  ';
+            var line2 = 'Row 2:  ';
+            for (var i = 0; i < decrypted.length; i++) {
+                if (i % 2 === 0) {
+                    line1 += decrypted[i] + '   ';
+                    line2 += '.   ';
+                } else {
+                    line1 += '.   ';
+                    line2 += decrypted[i] + '   ';
+                }
+            }
+            document.getElementById('railVisual').textContent = line1 + '\n' + line2;
+
+            document.getElementById('origStr2').textContent = text;
+            document.getElementById('noSpaceStr2').textContent = noSpace;
+            document.getElementById('result2').innerHTML =
+                '<strong>Row 1 (first ' + half + ' chars):</strong> ' + row1 + '<br>' +
+                '<strong>Row 2 (remaining):</strong> ' + row2;
+            document.getElementById('decryptResult2').innerHTML =
+                '<strong>Decrypted text:</strong> ' + decrypted;
+            document.getElementById('decryptResult2').style.display = 'block';
+            document.getElementById('resultBox2').style.display = 'block';
+        }
+
+        function clearAll2() {
+            document.getElementById('plaintext2').value = '';
+            document.getElementById('resultBox2').style.display = 'none';
+        }
+    </script>
 
 </body>
 </html>

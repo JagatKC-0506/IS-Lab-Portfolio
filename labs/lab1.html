@@ -3,37 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab 1 – Information Security</title>
+    <title>Lab 1 - Caesar Cipher</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
     <header>
-        <h1>🔒 Information Security</h1>
+        <h1>Information Security</h1>
         <p>Lab Portfolio</p>
     </header>
 
     <nav>
-        <a href="../index.html">← Back to Home</a>
+        <a href="../index.html">&larr; Back to Home</a>
     </nav>
 
     <div class="lab-content">
-        <h2>Lab 1</h2>
-        <p>Add your Lab 1 content here.</p>
+        <h2>Lab 1: Caesar Cipher (Bitwise / ASCII Implementation)</h2>
 
-        <!--
-            ✏️ Replace this section with your actual lab work:
-            - Objective / aim
-            - Tools used
-            - Steps performed
-            - Screenshots (put images in an "images" folder and use <img src="../images/lab1-screenshot.png">)
-            - Observations & conclusion
-        -->
+        <h3>Objective</h3>
+        <p>To implement the Caesar Cipher algorithm by working with ASCII values of characters rather than just alphabetic shifting. The program takes a plaintext string from the user, removes all whitespace, converts each character to its ASCII value, applies a Caesar shift (key), and produces the ciphertext. The entire encryption and decryption process is shown step-by-step.</p>
+
+        <h3>Theory</h3>
+        <p>The Caesar Cipher is one of the simplest and oldest encryption techniques. It is a substitution cipher where each character in the plaintext is shifted by a fixed number of positions. In the traditional version, only letters A-Z are shifted. In our implementation, we work with <strong>ASCII values</strong> so that any printable character can be encrypted.</p>
+        <p><strong>Encryption formula:</strong> Encrypted ASCII = (Original ASCII + Key) mod 128</p>
+        <p><strong>Decryption formula:</strong> Decrypted ASCII = (Encrypted ASCII - Key + 128) mod 128</p>
+
+        <h3>Try It Out</h3>
+
+        <div class="input-section">
+            <label for="plaintext">Enter plaintext string:</label>
+            <input type="text" id="plaintext" placeholder="e.g. Hello World">
+
+            <label for="key">Enter key (shift value):</label>
+            <input type="number" id="key" value="3" min="1" max="127">
+
+            <br>
+            <button onclick="encrypt()">Encrypt</button>
+            <button onclick="decrypt()">Decrypt</button>
+            <button onclick="clearAll()">Clear</button>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <h4>Step-by-Step Process</h4>
+
+            <p><strong>Key used:</strong> <span id="keyUsed"></span></p>
+            <p><strong>Original string:</strong> <span id="origStr"></span></p>
+            <p><strong>After removing whitespace:</strong> <span id="noSpaceStr"></span></p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Character</th>
+                        <th>ASCII Value</th>
+                        <th>Binary (8-bit)</th>
+                        <th>Shifted ASCII</th>
+                        <th>Shifted Binary</th>
+                        <th>Result Char</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+
+            <div class="final" id="encryptedResult"></div>
+            <div class="final decrypt" id="decryptedResult" style="display:none;"></div>
+        </div>
     </div>
 
     <footer>
-        &copy; 2026 – Information Security Lab Portfolio
+        Information Security Lab Portfolio &copy; 2026
     </footer>
+
+    <script>
+        function toBinary(num) {
+            return num.toString(2).padStart(8, '0');
+        }
+
+        function encrypt() {
+            var text = document.getElementById('plaintext').value;
+            var key = parseInt(document.getElementById('key').value);
+
+            if (!text) {
+                alert('Please enter some text');
+                return;
+            }
+            if (isNaN(key) || key < 1 || key > 127) {
+                alert('Key must be between 1 and 127');
+                return;
+            }
+
+            var noSpace = text.replace(/\s/g, '');
+            var tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            var encrypted = '';
+
+            for (var i = 0; i < noSpace.length; i++) {
+                var ch = noSpace[i];
+                var ascii = noSpace.charCodeAt(i);
+                var shifted = (ascii + key) % 128;
+                var encChar = String.fromCharCode(shifted);
+                encrypted += encChar;
+
+                var row = document.createElement('tr');
+                row.innerHTML =
+                    '<td>' + ch + '</td>' +
+                    '<td>' + ascii + '</td>' +
+                    '<td>' + toBinary(ascii) + '</td>' +
+                    '<td>' + shifted + '</td>' +
+                    '<td>' + toBinary(shifted) + '</td>' +
+                    '<td>' + (shifted >= 32 ? encChar : '[' + shifted + ']') + '</td>';
+                tbody.appendChild(row);
+            }
+
+            document.getElementById('keyUsed').textContent = key;
+            document.getElementById('origStr').textContent = text;
+            document.getElementById('noSpaceStr').textContent = noSpace;
+            document.getElementById('encryptedResult').innerHTML = '<strong>Encrypted text:</strong> ' + encrypted;
+            document.getElementById('decryptedResult').style.display = 'none';
+            document.getElementById('resultBox').style.display = 'block';
+        }
+
+        function decrypt() {
+            var text = document.getElementById('plaintext').value;
+            var key = parseInt(document.getElementById('key').value);
+
+            if (!text) {
+                alert('Please enter some text to decrypt');
+                return;
+            }
+            if (isNaN(key) || key < 1 || key > 127) {
+                alert('Key must be between 1 and 127');
+                return;
+            }
+
+            var noSpace = text.replace(/\s/g, '');
+            var tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            var decrypted = '';
+
+            for (var i = 0; i < noSpace.length; i++) {
+                var ch = noSpace[i];
+                var ascii = noSpace.charCodeAt(i);
+                var shifted = (ascii - key + 128) % 128;
+                var decChar = String.fromCharCode(shifted);
+                decrypted += decChar;
+
+                var row = document.createElement('tr');
+                row.innerHTML =
+                    '<td>' + ch + '</td>' +
+                    '<td>' + ascii + '</td>' +
+                    '<td>' + toBinary(ascii) + '</td>' +
+                    '<td>' + shifted + '</td>' +
+                    '<td>' + toBinary(shifted) + '</td>' +
+                    '<td>' + (shifted >= 32 ? decChar : '[' + shifted + ']') + '</td>';
+                tbody.appendChild(row);
+            }
+
+            document.getElementById('keyUsed').textContent = key;
+            document.getElementById('origStr').textContent = text;
+            document.getElementById('noSpaceStr').textContent = noSpace;
+            document.getElementById('encryptedResult').innerHTML = '<strong>Input text:</strong> ' + noSpace;
+            document.getElementById('decryptedResult').innerHTML = '<strong>Decrypted text:</strong> ' + decrypted;
+            document.getElementById('decryptedResult').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'block';
+        }
+
+        function clearAll() {
+            document.getElementById('plaintext').value = '';
+            document.getElementById('key').value = '3';
+            document.getElementById('resultBox').style.display = 'none';
+        }
+    </script>
 
 </body>
 </html>
